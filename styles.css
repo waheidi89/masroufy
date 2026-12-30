@@ -48,6 +48,9 @@ main.enter { animation:enter 220ms var(--out); }
 label { display:block; margin-top:10px; }
 input:not([type=radio]):not([type=file]), select { display:block; width:100%; min-height:44px; margin-top:4px; padding:8px 12px; border:1.5px solid var(--line); border-radius:12px; background:var(--bg); color:#fff; }
 textarea { display:block; width:100%; margin-top:4px; padding:8px 12px; border:1.5px solid var(--line); border-radius:12px; font:inherit; background:var(--bg); color:#fff; resize:vertical; }
+/* iPhone gives date fields their own minimum width, wider than the form. */
+input[type=date] { -webkit-appearance:none; appearance:none; min-width:0; max-width:100%; }
+input[type=date]::-webkit-date-and-time-value { text-align:start; min-height:1.6em; }
 .line small.details { white-space:pre-line; }
 input.amount { font-size:30px; font-weight:800; }
 fieldset { border:0; margin-top:10px; display:flex; gap:8px; }

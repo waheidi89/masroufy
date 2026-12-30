@@ -1,4 +1,4 @@
-const CACHE = 'masrouf-38a93730';
+const CACHE = 'masrouf-64e9485b';
 const ASSETS = ['./',
   './app.js',
   './core/compare.js',
