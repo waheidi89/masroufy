@@ -1,0 +1,46 @@
+import { t } from './i18n.js';
+import { formatAmount, formatNumber } from './core/money.js';
+import { sum } from './core/ledger.js';
+
+export function h(tag, attrs = {}, ...kids) {
+  const svg = ['svg', 'path', 'circle', 'line'].includes(tag);
+  const el = svg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  if (tag === 'select' && 'value' in attrs) queueMicrotask(() => { el.value = attrs.value; });
+  el.append(...kids.flat().filter(k => k != null && k !== false));
+  return el;
+}
+
+export const money = (v, ctx) => formatAmount(v, ctx.state.lang);
+export const catName = (id, ctx) => ctx.state.categories.find(c => c.id === id)?.[ctx.state.lang] ?? id;
+export const dateLabel = (date, lang) => {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-QA-u-nu-latn-ca-gregory' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(y, m - 1, d));
+};
+
+export function receipt(ctx, payments, head) {
+  const L = ctx.state.lang;
+  return h('div', { class: 'paper' },
+    head && h('p', { class: 'paper-head' }, h('b', {}, head.title), h('small', {}, head.date)),
+    payments.length === 0 ? h('p', { class: 'empty' }, t('emptyDay', L)) : h('ul', {}, payments.map(p =>
+      h('li', {},
+        h('button', { class: 'line', onclick: () => ctx.openEntry(p) },
+          h('span', {}, h('b', {}, catName(p.category, ctx)), h('small', {}, [t(p.method, L), p.note].filter(Boolean).join(' - ')),
+            p.details && h('small', { class: 'details', dir: 'auto' }, p.details)),
+          h('span', { class: 'num' }, formatNumber(p.amount)))))),
+    (head ? payments.length > 0 : payments.length > 1) && h('p', { class: 'total' }, h('span', {}, t('total', L)), h('b', { class: 'num' }, head?.total ?? money(sum(payments), ctx))),
+    head && h('div', { class: 'barcode', 'aria-hidden': 'true' }));
+}
+
+export function bars(rows, ctx) {
+  const max = Math.max(1, ...rows.flatMap(r => r.values));
+  return h('div', { class: 'cats' }, rows.map(r => h('div', { class: 'cat' },
+    h('span', {}, r.label),
+    h('div', {}, r.values.map((v, i) => h('div', { class: 'track' },
+      h('i', { class: `s${i}`, style: `width:${(v / max) * 100}%` }), h('b', { class: 'num' }, formatNumber(v))))))));
+}
