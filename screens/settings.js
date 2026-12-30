@@ -2,6 +2,8 @@ import { h, money, dateLabel } from '../ui.js';
 import { t } from '../i18n.js';
 import { localDate, canDeleteSalary } from '../core/ledger.js';
 import { exportBackup, importBackup } from '../core/store.js';
+import { displayName } from '../core/pick.js';
+import { icon, logo } from '../icons.js';
 
 async function exportFile(ctx) {
   const today = localDate(new Date());
@@ -23,12 +25,39 @@ export function restoreControl(ctx, status) {
       h('button', { class: 'primary', onclick: () => { close(); ctx.notice = t('restored', next.lang); ctx.update(() => next); } }, t('restore', L)),
       h('button', { class: 'secondary', onclick: close }, t('cancel', L)))));
   } });
-  const button = h('button', { type: 'button', class: 'secondary', onclick: () => picker.click() }, t('restore', L));
+  const button = h('button', { type: 'button', class: 'secondary', onclick: () => picker.click() }, icon('restore'), t('restore', L));
   return { picker, button };
 }
 
-export function render(root, ctx) {
+// Both names are typed once, then locked until "edit" is pressed.
+function profile(ctx) {
   const { state } = ctx, L = state.lang;
+  const saved = state.nameAr || state.nameEn;
+  if (saved && !ctx.editName) {
+    return h('section', { class: 'card person' }, h('i', {}, logo()),
+      h('p', {}, h('b', { dir: 'auto' }, displayName(state)), h('small', { dir: 'auto' }, (L === 'ar' ? state.nameEn : state.nameAr) ?? '')),
+      h('button', { class: 'secondary', onclick: () => { ctx.editName = true; ctx.render(); } }, icon('edit'), t('editIt', L)));
+  }
+  const ar = h('input', { value: state.nameAr ?? state.name ?? '', maxlength: 30, dir: 'rtl' });
+  const en = h('input', { value: state.nameEn ?? '', maxlength: 30, dir: 'ltr' });
+  return h('form', { class: 'card', onsubmit: e => {
+    e.preventDefault();
+    ctx.editName = false;
+    ctx.update(({ name, ...s }) => ({ ...s, nameAr: ar.value.trim(), nameEn: en.value.trim() }));
+  } },
+    h('label', {}, t('nameInArabic', L), ar), h('label', {}, t('nameInEnglish', L), en),
+    h('button', { class: 'primary wide gap', 'data-sound': 'save' }, t('save', L)));
+}
+
+// A card that opens, and stays open while the screen redraws.
+function fold(ctx, key, name, ...kids) {
+  ctx.folds ??= new Set();
+  return h('details', { class: 'card', open: ctx.folds.has(key), ontoggle: e => { ctx.folds[e.target.open ? 'add' : 'delete'](key); } },
+    h('summary', {}, icon(name), h('b', {}, t(key, ctx.state.lang))), ...kids);
+}
+
+export function render(root, ctx) {
+  const { state } = ctx, L = state.lang, other = L === 'ar' ? 'en' : 'ar', sound = state.sound !== false;
   const status = h('p', { class: 'error', role: 'status' }, ctx.notice ?? '');
   ctx.notice = null;
 
@@ -41,33 +70,30 @@ export function render(root, ctx) {
   const newEn = h('input', { placeholder: t('nameEn', L), 'aria-label': t('nameEn', L), dir: 'ltr' });
 
   root.append(
-    h('h2', {}, t('yourName', L)),
-    h('input', { value: state.name ?? '', 'aria-label': t('yourName', L), maxlength: '30', dir: 'auto',
-      onchange: e => ctx.update(s => ({ ...s, name: e.target.value.trim() })) }),
-    h('h2', {}, t('language', L)),
-    h('div', { class: 'seg' }, [['ar', 'العربية'], ['en', 'English']].map(([l, name]) =>
-      h('button', { 'aria-pressed': String(L === l), onclick: () => ctx.update(s => ({ ...s, lang: l })) }, name))),
-    h('h2', {}, t('categories', L)),
-    ...state.categories.map(c => h('div', { class: `edit${c.hidden ? ' off' : ''}` }, nameInput(c, 'ar'), nameInput(c, 'en'),
-      h('button', { class: 'secondary', onclick: () => setCategory(c.id, { hidden: !c.hidden }) }, t(c.hidden ? 'show' : 'hide', L)))),
-    h('form', { class: 'edit', onsubmit: e => {
-      e.preventDefault();
-      const ar = newAr.value.trim(), en = newEn.value.trim();
-      if (!ar && !en) return;
-      ctx.update(s => ({ ...s, categories: [...s.categories, { id: `c${Date.now().toString(36)}`, ar: ar || en, en: en || ar, hidden: false }] }));
-    } }, newAr, newEn, h('button', { class: 'secondary' }, t('addCategory', L))),
-    h('h2', {}, t('salaries', L)),
-    ...state.salaries.map(x => {
+    h('div', { class: 'head' }, h('h1', {}, t('settings', L)),
+      h('button', { class: 'pill', lang: other, onclick: () => ctx.update(s => ({ ...s, lang: other })) }, icon('language'), other === 'en' ? 'English' : 'العربية')),
+    profile(ctx),
+    h('button', { class: 'card switch', role: 'switch', 'aria-checked': String(sound), onclick: () => ctx.update(s => ({ ...s, sound: !sound })) },
+      icon('sound'), h('b', {}, t('sounds', L)), h('i')),
+    fold(ctx, 'categories', 'shopping',
+      state.categories.map(c => h('div', { class: `edit${c.hidden ? ' off' : ''}` }, icon(c.id), nameInput(c, 'ar'), nameInput(c, 'en'),
+        h('button', { class: 'secondary', onclick: () => setCategory(c.id, { hidden: !c.hidden }) }, t(c.hidden ? 'show' : 'hide', L)))),
+      h('form', { class: 'add-category', onsubmit: e => {
+        e.preventDefault();
+        const ar = newAr.value.trim(), en = newEn.value.trim();
+        if (!ar && !en) return;
+        ctx.update(s => ({ ...s, categories: [...s.categories, { id: `c${Date.now().toString(36)}`, ar: ar || en, en: en || ar, hidden: false }] }));
+      } }, newAr, newEn, h('button', { class: 'secondary' }, icon('add'), t('addCategory', L)))),
+    fold(ctx, 'salaries', 'salary', state.salaries.map(x => {
       let armed = false;
       return h('div', { class: 'row' }, h('span', {}, dateLabel(x.date, L)), h('b', { class: 'num' }, money(x.amount, ctx)),
         canDeleteSalary(state, x.date) && h('button', { class: 'quiet danger', onclick: e => {
           if (!armed) { armed = true; e.target.textContent = t('confirmDelete', L); return; }
           ctx.update(s => ({ ...s, salaries: s.salaries.filter(y => y.date !== x.date) }));
         } }, t('delete', L)));
-    }),
-    h('h2', {}, t('backup', L)),
-    h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => exportFile(ctx) }, t('exportIt', L)),
-      button),
-    picker, status,
-    h('h2', {}, t('reminder', L)), h('p', { class: 'sub' }, t('reminderSteps', L)));
+    })),
+    h('section', { class: 'card' }, h('h2', {}, t('backup', L)),
+      h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => exportFile(ctx) }, icon('save'), t('exportIt', L)), button),
+      picker, status),
+    fold(ctx, 'reminder', 'bell', h('p', { class: 'sub' }, t('reminderSteps', L))));
 }

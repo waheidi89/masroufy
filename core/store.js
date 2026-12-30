@@ -20,7 +20,8 @@ function valid(s) {
       && isId(p.category) && ['cash', 'card', 'transfer'].includes(p.method) && typeof p.note === 'string'
       && (p.details === undefined || typeof p.details === 'string'))
     && (s.lastBackup === null || isDate(s.lastBackup))
-    && (s.name === undefined || typeof s.name === 'string');
+    && ['name', 'nameAr', 'nameEn'].every(k => s[k] === undefined || typeof s[k] === 'string')
+    && (s.sound === undefined || typeof s.sound === 'boolean');
 }
 
 export function importBackup(text) {

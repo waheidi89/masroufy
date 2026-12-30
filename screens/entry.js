@@ -2,6 +2,7 @@ import { h } from '../ui.js';
 import { t } from '../i18n.js';
 import { parseAmount } from '../core/money.js';
 import { localDate, pickCategory } from '../core/ledger.js';
+import { play } from '../sounds.js';
 
 export function entryForm(ctx, close, initial = {}, extra = []) {
   const { state } = ctx, L = state.lang, today = localDate(new Date()), first = state.salaries[0].date;
@@ -25,6 +26,7 @@ export function entryForm(ctx, close, initial = {}, extra = []) {
     const payment = { id: initial.id ?? `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
       date: date.value, amount: v, category: category.value, method: e.target.elements.method.value, note: note.value.trim(), details: details.value.trim() };
     close();
+    play('save');
     ctx.fresh = payment.id;
     ctx.update(s => ({ ...s, payments: initial.id ? s.payments.map(p => (p.id === initial.id ? payment : p)) : [...s.payments, payment] }));
     ctx.fresh = null;
@@ -37,11 +39,12 @@ export function entryForm(ctx, close, initial = {}, extra = []) {
     h('label', {}, t('note', L), note),
     h('label', {}, t('details', L), details),
     error,
-    h('div', { class: 'actions' }, h('button', { class: 'primary' }, t('save', L)),
+    h('div', { class: 'actions' }, h('button', { class: 'primary', 'data-sound': 'none' }, t('save', L)),
       h('button', { type: 'button', class: 'secondary', onclick: close }, t('cancel', L))),
     initial.id && h('button', { type: 'button', class: 'quiet danger', onclick: e => {
       if (!armed) { armed = true; e.target.textContent = t('confirmDelete', L); return; }
       close();
+      play('delete');
       ctx.update(s => ({ ...s, payments: s.payments.filter(p => p.id !== initial.id) }));
     } }, t('delete', L)));
 }

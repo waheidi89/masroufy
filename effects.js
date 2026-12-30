@@ -1,5 +1,7 @@
 import { h } from './ui.js';
 import { t } from './i18n.js';
+import { logo } from './icons.js';
+import { displayName } from './core/pick.js';
 
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -27,9 +29,9 @@ export function pour(spout) {
 // Once per launch; a tap skips it.
 export function welcome(state) {
   if (calm()) return;
-  const L = state.lang, name = state.name?.trim();
+  const L = state.lang, name = displayName(state);
   const el = h('div', { class: 'splash', onclick: () => el.remove() },
-    h('div', { class: 'coin' }, t('currency', L)),
+    h('div', { class: 'coin' }, logo()),
     h('b', {}, name ? `${t('hello', L)} \u2068${name}\u2069` : t('helloAnon', L)),
     h('span', {}, t('letsSee', L)));
   document.body.append(el);

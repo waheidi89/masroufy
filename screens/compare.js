@@ -1,3 +1,4 @@
+import { icon } from '../icons.js';
 import { h, money, bars, catName, dateLabel } from '../ui.js';
 import { t } from '../i18n.js';
 import { cycles, dayTotals, paymentsIn, localDate, sum } from '../core/ledger.js';
@@ -37,5 +38,5 @@ export function render(root, ctx) {
   root.append(
     h('div', { class: 'pair' }, chosen.map((x, i) => h('p', {}, h('i', { class: `key s${i}` }), x.label, h('b', { class: 'num' }, money(x.total, ctx))))),
     h('p', {}, `${t('difference', L)}: ${money(Math.abs(r.diff), ctx)}`),
-    bars(r.byCategory.map(c => ({ label: catName(c.category, ctx), values: [c.a, c.b] })), ctx));
+    bars(r.byCategory.map(c => ({ label: [icon(c.category), catName(c.category, ctx)], values: [c.a, c.b] })), ctx));
 }

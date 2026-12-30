@@ -11,6 +11,8 @@ import { salaryForm } from './screens/salary.js';
 import { entryForm } from './screens/entry.js';
 import { scan } from './screens/scan.js';
 import { welcome } from './effects.js';
+import { icon } from './icons.js';
+import { play, setSound } from './sounds.js';
 
 const screens = { today, days, compare, summary, settings };
 const view = document.getElementById('view'), nav = document.getElementById('tabs'), dialog = document.getElementById('sheet');
@@ -29,7 +31,13 @@ const ctx = {
     void view.offsetWidth;
     view.classList.add('enter');
   },
-  sheet(build) { dialog.replaceChildren(build(() => dialog.close())); if (!dialog.open) dialog.showModal(); },
+  sheet(build) {
+    dialog.setAttribute('autofocus', '');
+    dialog.tabIndex = -1;
+    dialog.replaceChildren(build(() => dialog.close()));
+    // Focus the panel, not the first field, so the keyboard waits for a tap.
+    if (!dialog.open) { dialog.showModal(); dialog.focus(); dialog.scrollTop = 0; }
+  },
   openEntry(initial) { ctx.sheet(close => entryForm(ctx, close, initial)); },
   scan() { scan(ctx); },
   // Resolves to false when the person closes the share sheet.
@@ -44,6 +52,7 @@ const ctx = {
   },
   render() {
     const L = ctx.state.lang, ready = ctx.state.salaries.length > 0;
+    setSound(ctx.state.sound !== false);
     document.documentElement.lang = L;
     document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
     view.replaceChildren();
@@ -53,7 +62,7 @@ const ctx = {
       view.append(h('p', { class: 'welcome' }, t('welcome', L)), salaryForm(ctx), h('div', { class: 'actions' }, button), picker, status);
       addLanguage(); return; }
     screens[screen].render(view, ctx);
-    nav.replaceChildren(...Object.keys(screens).map(k => h('button', { 'aria-current': k === screen ? 'page' : null, onclick: () => ctx.go(k) }, t(k, L))));
+    nav.replaceChildren(...Object.keys(screens).map(k => h('button', { 'aria-current': k === screen ? 'page' : null, 'data-sound': 'nav', onclick: () => ctx.go(k) }, icon(k), h('span', {}, t(k, L)))));
   },
 };
 function addLanguage() {
@@ -66,6 +75,11 @@ let shown = localDate(new Date());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !dialog.open && localDate(new Date()) !== shown) { shown = localDate(new Date()); ctx.render(); }
 });
+// One place gives every button its sound; data-sound picks a different one.
+document.addEventListener('click', e => {
+  const button = e.target.closest('button, summary, label.chip, .splash');
+  if (button && e.target.tagName !== 'INPUT') play(button.dataset.sound ?? (button.classList.contains('splash') ? 'welcome' : 'tap'));
+}, true);
 navigator.storage?.persist?.();
 if (ctx.state.salaries.length) welcome(ctx.state);
 if ('serviceWorker' in navigator) {

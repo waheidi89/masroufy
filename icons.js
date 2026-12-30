@@ -1,0 +1,36 @@
+import { h } from './ui.js';
+
+// One outline family: 24px grid, one stroke weight.
+const PATHS = {
+  today: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6',
+  days: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  compare: 'M7 4L3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8',
+  summary: 'M12 3a9 9 0 1 0 9 9h-9zM15 3.5V9h5.5A9 9 0 0 0 15 3.5z',
+  settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6',
+  food: 'M7 3v7a2 2 0 0 0 4 0V3M9 3v18M17 3c-2 2-3 5-3 9h3v9',
+  coffee: 'M4 9h13v5a6 6 0 0 1-12 0zM17 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3',
+  transport: 'M4 17v-5l2-5h12l2 5v5zM4 12h16M7 17v2.5M17 17v2.5',
+  bills: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  shopping: 'M5 8h14l-1 13H6zM9 10V6a3 3 0 0 1 6 0v4',
+  health: 'M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 12 19 15 12 20zM12 9v5M9.5 11.5h5',
+  other: 'M5 12h.01M12 12h.01M19 12h.01',
+  add: 'M12 5v14M5 12h14',
+  camera: 'M4 8h3l2-3h6l2 3h3v12H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  salary: 'M3 7h18v11H3zM12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 10v.01M18 15v.01',
+  report: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  sound: 'M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
+  language: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  save: 'M12 3v12M7 10l5 5 5-5M5 20h14',
+  restore: 'M12 15V3M7 8l5-5 5 5M5 20h14',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+};
+
+export const icon = name => h('svg', { class: 'icon', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, h('path', { d: PATHS[name] ?? PATHS.other }));
+
+// The Masrouf mark: a receipt leaving a wallet.
+export const logo = () => h('svg', { class: 'logo', viewBox: '0 0 48 48', 'aria-hidden': 'true' },
+  h('path', { fill: '#fff', d: 'M14 6l3 2 3.5-2 3.5 2 3.5-2 3.5 2 3-2v18H14z' }),
+  h('path', { stroke: '#0c1030', 'stroke-width': '2', 'stroke-linecap': 'round', d: 'M19 13h10M19 18h7' }),
+  h('path', { fill: '#171e52', d: 'M7 19h9c1 4 4 6 8 6s7-2 8-6h9v18a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5z' }),
+  h('circle', { cx: '35', cy: '33', r: '3.5', fill: '#ffd93d' }));

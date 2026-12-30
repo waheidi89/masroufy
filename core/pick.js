@@ -11,3 +11,8 @@ export function sumDays(state, dates) {
 
 export const tankLevel = (left, salary) => Math.min(1, Math.max(0, left / salary));
 export const greetingKey = hour => (hour >= 4 && hour < 12 ? 'morning' : 'evening');
+
+export function displayName({ lang, nameAr, nameEn, name }) {
+  const order = lang === 'ar' ? [nameAr, nameEn, name] : [nameEn, nameAr, name];
+  return order.map(n => n?.trim()).find(Boolean) ?? '';
+}

@@ -1,6 +1,6 @@
 const table = {
   today: ['اليوم', 'Today'], days: ['الأيام', 'Days'], compare: ['المقارنة', 'Compare'], summary: ['الملخص', 'Summary'], settings: ['الإعدادات', 'Settings'],
-  remaining: ['الباقي من الراتب', 'Left from salary'], spentToday: ['صرف اليوم', 'Spent today'], add: ['+ دفعة', '+ Payment'], scan: ['من سكرين شوت', 'From screenshot'],
+  remaining: ['الباقي من الراتب', 'Left from salary'], spentToday: ['صرف اليوم', 'Spent today'], add: ['دفعة', 'Payment'], scan: ['من سكرين شوت', 'From screenshot'],
   emptyDay: ['ما في دفعات بهاليوم', 'No payments on this day'], salaryIn: ['نزل الراتب', 'Salary arrived'], salary: ['الراتب', 'Salary'],
   welcome: ['أهلاً. اكتب آخر راتب نزلك وتاريخه لنبلش.', 'Welcome. Enter your latest salary and its date to start.'],
   amount: ['المبلغ', 'Amount'], category: ['التصنيف', 'Category'], method: ['طريقة الدفع', 'Paid by'], cash: ['كاش', 'Cash'], card: ['بطاقة', 'Card'], transfer: ['تحويل', 'Transfer'],
@@ -29,6 +29,7 @@ const table = {
   currency: ['ر.ق', 'QAR'], outOf: ['من', 'of'], todayReceipt: ['وصل اليوم', "Today's receipt"], total: ['المجموع', 'Total'],
   myDays: ['أيامك', 'Your days'], addUp: ['اجمع أيام', 'Add up days'], done: ['تم', 'Done'], pickHint: ['اكبس على الأيام اللي بدك تجمعها', 'Tap the days you want to add up'],
   pickedDays: ['الأيام:', 'Days:'], ofSalary: ['من راتب', 'of a salary of'],
+  editIt: ['تعديل', 'Edit'], sounds: ['المؤثرات الصوتية', 'Sound effects'], nameInArabic: ['اسمك بالعربي', 'Your name in Arabic'], nameInEnglish: ['اسمك بالإنجليزي', 'Your name in English'],
   reading: ['عم بقرأ الصورة…', 'Reading the picture…'], noAmount: ['ما لقيت مبلغ. اكتبه بإيدك.', 'No amount found. Type it in.'], scanFailed: ['ما قدرت أقرأ الصورة. اكتب المبلغ بإيدك.', 'Could not read the picture. Type the amount.'], others: ['مبالغ تانية بالصورة', 'Other amounts found'],
 };
 export const STRINGS = Object.fromEntries(['ar', 'en'].map((l, i) => [l, Object.fromEntries(Object.entries(table).map(([k, v]) => [k, v[i]]))]));

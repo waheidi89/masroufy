@@ -1,7 +1,8 @@
 import { h, money, receipt, dateLabel } from '../ui.js';
 import { t } from '../i18n.js';
 import { cycles, localDate, remaining, sum } from '../core/ledger.js';
-import { tankLevel, greetingKey } from '../core/pick.js';
+import { tankLevel, greetingKey, displayName } from '../core/pick.js';
+import { icon, logo } from '../icons.js';
 import { formatNumber } from '../core/money.js';
 import { salaryForm } from './salary.js';
 import { calm, pour } from '../effects.js';
@@ -43,9 +44,9 @@ function tank(ctx, left, salary) {
 }
 
 function greeting(ctx) {
-  const L = ctx.state.lang, name = ctx.state.name?.trim();
+  const L = ctx.state.lang, name = displayName(ctx.state);
   return h('button', { class: 'hi', onclick: () => ctx.go('settings') },
-    h('i', { 'aria-hidden': 'true' }, name ? [...name][0] : t('currency', L)),
+    h('i', { 'aria-hidden': 'true' }, logo()),
     h('span', {}, h('small', {}, t(greetingKey(new Date().getHours()), L)),
       h('b', {}, name ? `${t('hello', L)} \u2068${name}\u2069` : t('helloAnon', L)),
       !name && h('small', {}, t('addName', L))));
@@ -71,8 +72,8 @@ export function render(root, ctx) {
         h('div', { class: 'roll' }, receipt(ctx, list, { title: t('todayReceipt', L), date: dateLabel(today, L), total: money(sum(list), ctx) }))),
       fresh && h('span', { class: 'stamp', 'aria-hidden': 'true' }, t('saved', L))),
     h('div', { class: 'actions' },
-      h('button', { class: 'primary', onclick: () => ctx.openEntry() }, t('add', L)),
-      h('button', { class: 'secondary', onclick: () => ctx.scan() }, t('scan', L))),
-    h('button', { class: 'quiet', onclick: () => ctx.sheet(close => salaryForm(ctx, close)) }, t('salaryIn', L)));
+      h('button', { class: 'primary', onclick: () => ctx.openEntry() }, icon('add'), t('add', L)),
+      h('button', { class: 'secondary', onclick: () => ctx.scan() }, icon('camera'), t('scan', L))),
+    h('button', { class: 'quiet', onclick: () => ctx.sheet(close => salaryForm(ctx, close)) }, icon('salary'), t('salaryIn', L)));
   if (fresh) pour(spout);
 }

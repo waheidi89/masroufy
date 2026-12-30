@@ -1,6 +1,7 @@
 import { t } from './i18n.js';
 import { formatAmount, formatNumber } from './core/money.js';
 import { sum } from './core/ledger.js';
+import { icon } from './icons.js';
 
 export function h(tag, attrs = {}, ...kids) {
   const svg = ['svg', 'path', 'circle', 'line'].includes(tag);
@@ -30,6 +31,7 @@ export function receipt(ctx, payments, head) {
     payments.length === 0 ? h('p', { class: 'empty' }, t('emptyDay', L)) : h('ul', {}, payments.map(p =>
       h('li', {},
         h('button', { class: 'line', onclick: () => ctx.openEntry(p) },
+          h('i', { class: 'badge' }, icon(p.category)),
           h('span', {}, h('b', {}, catName(p.category, ctx)), h('small', {}, [t(p.method, L), p.note].filter(Boolean).join(' - ')),
             p.details && h('small', { class: 'details', dir: 'auto' }, p.details)),
           h('span', { class: 'num' }, formatNumber(p.amount)))))),

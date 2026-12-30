@@ -4,6 +4,7 @@ import { formatAmount, formatNumber } from '../core/money.js';
 import { localDate } from '../core/ledger.js';
 import { reportData } from '../core/report.js';
 import { makePdf } from '../core/pdf.js';
+import { icon } from '../icons.js';
 
 const W = 1240, H = 1754, M = 80;
 const COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
@@ -147,4 +148,4 @@ export function reportFile(state, today = localDate(new Date())) {
   return new File([makePdf(jpegs, W, H)], `masrouf-report-${today}.pdf`, { type: 'application/pdf' });
 }
 
-export const reportButton = ctx => h('button', { class: 'primary wide', onclick: () => ctx.share(reportFile(ctx.state)) }, t('report', ctx.state.lang));
+export const reportButton = ctx => h('button', { class: 'primary wide', onclick: () => ctx.share(reportFile(ctx.state)) }, icon('report'), t('report', ctx.state.lang));
