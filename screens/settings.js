@@ -4,6 +4,7 @@ import { localDate, canDeleteSalary } from '../core/ledger.js';
 import { exportBackup, importBackup } from '../core/store.js';
 import { displayName } from '../core/pick.js';
 import { icon, logo } from '../icons.js';
+import { salaryForm } from './salary.js';
 import { pinScreen, faceAvailable, registerFace } from '../lockscreen.js';
 
 async function exportFile(ctx) {
@@ -106,6 +107,7 @@ export function render(root, ctx) {
     fold(ctx, 'salaries', 'salary', state.salaries.map(x => {
       let armed = false;
       return h('div', { class: 'row' }, h('span', {}, dateLabel(x.date, L)), h('b', { class: 'num' }, money(x.amount, ctx)),
+        h('button', { class: 'quiet', 'aria-label': `${t('editIt', L)} ${dateLabel(x.date, L)}`, onclick: () => ctx.sheet(close => salaryForm(ctx, close, x)) }, icon('edit'), t('editIt', L)),
         canDeleteSalary(state, x.date) && h('button', { class: 'quiet danger', onclick: e => {
           if (!armed) { armed = true; e.target.textContent = t('confirmDelete', L); return; }
           ctx.update(s => ({ ...s, salaries: s.salaries.filter(y => y.date !== x.date) }));

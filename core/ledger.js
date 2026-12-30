@@ -45,3 +45,11 @@ export function canDeleteSalary(state, date) {
   const rest = state.salaries.filter(s => s.date !== date);
   return rest.length > 0 && state.payments.every(p => p.date >= rest[0].date);
 }
+
+// Returns the new list, or why the change cannot be made.
+export function editSalary({ salaries, payments }, oldDate, next) {
+  const rest = salaries.filter(s => s.date !== oldDate);
+  if (rest.some(s => s.date === next.date)) return { error: 'salaryTaken' };
+  const all = upsertSalary(rest, next);
+  return payments.every(p => p.date >= all[0].date) ? { salaries: all } : { error: 'salaryLate' };
+}
