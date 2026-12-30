@@ -81,6 +81,8 @@ document.addEventListener('click', e => {
   const button = e.target.closest('button, summary, label.chip, .splash');
   if (button && e.target.tagName !== 'INPUT') play(button.dataset.sound ?? (button.classList.contains('splash') ? 'welcome' : 'tap'));
 }, true);
+// iPhone reports a pinch as a gesture; cancelling it keeps the page at its size.
+for (const type of ['gesturestart', 'gesturechange']) document.addEventListener(type, e => e.preventDefault(), { passive: false });
 navigator.storage?.persist?.();
 // Locked at launch, and again after a minute away (a quick trip for a screenshot stays open).
 let locked = false, leftAt = 0;
