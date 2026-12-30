@@ -219,13 +219,24 @@ dialog:focus { outline:none; }
 .edit.off input { opacity:.55; }
 .add-category { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; margin-top:14px; }
 .add-category input { min-width:0; }
-.add-category button { grid-column:1 / -1; }
+.add-category > button { grid-column:1 / -1; }
 .card .row:last-child { border-bottom:0; }
 .pair > div, .cats { background:#171e52b3; border-radius:18px; padding:12px 14px; box-shadow:inset 0 1px 0 #ffffff1a; }
 
 /* hide the amount */
 .eye { position:absolute; z-index:2; top:14px; inset-inline-end:14px; width:44px; height:44px; border-radius:50%; padding:0; display:grid; place-items:center; background:#0c1030d9; color:#fff; }
 .eye .icon { width:22px; height:22px; }
+
+/* categories */
+.edit .badge { padding:0; }
+.edit .quiet { margin:0; padding:6px; text-decoration:none; }
+.edit .armed { font-size:12px; line-height:1.2; max-width:64px; }
+.edit .unhide { grid-column:2 / -1; justify-self:start; }
+.quiet.danger, .secondary.danger { color:var(--danger); }
+.add-category h2, .add-category .icons { grid-column:1 / -1; }
+.icons { display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:8px; margin:6px 0; }
+.icons button { height:44px; padding:0; border-radius:13px; background:#ffffff14; display:grid; place-items:center; }
+.icons [aria-pressed="true"] { background:var(--yellow); color:var(--on); }
 
 /* lock */
 dialog.lock { width:100%; height:100dvh; max-height:100dvh; margin:0; border-radius:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; background:radial-gradient(80% 45% at 50% 18%,#313ea8,var(--bg)); }

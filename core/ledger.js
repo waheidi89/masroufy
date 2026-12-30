@@ -38,7 +38,7 @@ export function categoryTotals(payments) {
 }
 
 export const pickCategory = (categories, wanted) =>
-  wanted ?? (categories.find(c => !c.hidden) ?? categories[0]).id;
+  wanted ?? (categories.find(c => !c.hidden) ?? categories.find(c => !c.deleted))?.id ?? 'none';
 
 // The last salary stays, and no payment may end up before the first one.
 export function canDeleteSalary(state, date) {

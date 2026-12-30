@@ -7,8 +7,10 @@ import { play } from '../sounds.js';
 export function entryForm(ctx, close, initial = {}, extra = []) {
   const { state } = ctx, L = state.lang, today = localDate(new Date()), first = state.salaries[0].date;
   const amount = h('input', { inputmode: 'decimal', autocomplete: 'off', class: 'amount', value: initial.amount ? (initial.amount / 100).toFixed(2) : '' });
-  const category = h('select', { value: pickCategory(state.categories, initial.category) },
-    state.categories.filter(c => !c.hidden || c.id === pickCategory(state.categories, initial.category)).map(c => h('option', { value: c.id }, c[L])));
+  const chosen = pickCategory(state.categories, initial.category);
+  const options = state.categories.filter(c => !c.hidden || c.id === chosen);
+  const category = h('select', { value: chosen },
+    (options.some(c => c.id === chosen) ? options : [{ id: chosen, [L]: t('noCategory', L) }, ...options]).map(c => h('option', { value: c.id }, c[L])));
   const methods = ['cash', 'card', 'transfer'].map(m => h('label', { class: 'chip' },
     h('input', { type: 'radio', name: 'method', value: m, checked: m === (initial.method ?? 'cash') }), h('span', {}, t(m, L))));
   const date = h('input', { type: 'date', value: initial.date ?? today, min: first, max: today });

@@ -3,7 +3,8 @@ import { t } from '../i18n.js';
 import { localDate, canDeleteSalary } from '../core/ledger.js';
 import { exportBackup, importBackup } from '../core/store.js';
 import { displayName } from '../core/pick.js';
-import { icon, logo } from '../icons.js';
+import { icon, logo, CHOICES } from '../icons.js';
+import { removeCategories } from '../core/categories.js';
 import { salaryForm } from './salary.js';
 import { pinScreen, faceAvailable, registerFace } from '../lockscreen.js';
 
@@ -75,6 +76,50 @@ function fold(ctx, key, name, ...kids) {
     h('summary', {}, icon(name), h('b', {}, t(key, ctx.state.lang))), ...kids);
 }
 
+// The first press asks, the second one does it.
+function sure(ctx, attrs, label, action) {
+  let armed = false;
+  return h('button', { type: 'button', ...attrs, onclick: e => {
+    if (armed) return action();
+    armed = true;
+    e.currentTarget.classList.add('armed');
+    e.currentTarget.replaceChildren(t('confirmDelete', ctx.state.lang));
+  } }, label);
+}
+
+const iconGrid = (ctx, picked, onPick) => h('div', { class: 'icons' }, CHOICES.map((name, i) =>
+  h('button', { type: 'button', 'aria-pressed': String(name === picked), 'aria-label': `${t('chooseIcon', ctx.state.lang)} ${i + 1}`,
+    onclick: e => {
+      e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+      onPick(name);
+    } }, icon(name))));
+
+function categories(ctx, setCategory, nameInput) {
+  const { state } = ctx, L = state.lang, list = state.categories.filter(c => !c.deleted);
+  const remove = ids => ctx.update(s => ({ ...s, categories: removeCategories(s, ids) }));
+  const newAr = h('input', { placeholder: t('nameAr', L), 'aria-label': t('nameAr', L), dir: 'rtl' });
+  const newEn = h('input', { placeholder: t('nameEn', L), 'aria-label': t('nameEn', L), dir: 'ltr' });
+  let newIcon = 'star';
+  const changeIcon = c => ctx.sheet(close => h('div', {}, h('p', {}, `${t('chooseIcon', L)}: ${c[L]}`),
+    iconGrid(ctx, c.icon ?? c.id, name => { close(); setCategory(c.id, { icon: name }); }),
+    h('button', { type: 'button', class: 'secondary wide gap', onclick: close }, t('cancel', L))));
+
+  return fold(ctx, 'categories', 'shopping',
+    list.map(c => h('div', { class: `edit${c.hidden ? ' off' : ''}` },
+      h('button', { type: 'button', class: 'badge', 'aria-label': `${t('chooseIcon', L)}: ${c[L]}`, onclick: () => changeIcon(c) }, icon(c.icon ?? c.id)),
+      nameInput(c, 'ar'), nameInput(c, 'en'),
+      sure(ctx, { class: 'quiet danger', 'aria-label': `${t('delete', L)} ${c[L]}` }, icon('trash'), () => remove([c.id])),
+      c.hidden && h('button', { class: 'quiet unhide', onclick: () => setCategory(c.id, { hidden: false }) }, t('show', L)))),
+    list.length ? sure(ctx, { class: 'secondary wide danger' }, t('deleteAll', L), () => remove(list.map(c => c.id))) : h('p', { class: 'sub' }, t('noCategories', L)),
+    h('form', { class: 'add-category', onsubmit: e => {
+      e.preventDefault();
+      const ar = newAr.value.trim(), en = newEn.value.trim();
+      if (!ar && !en) { newAr.focus(); return; }
+      ctx.update(s => ({ ...s, categories: [...s.categories, { id: `c${Date.now().toString(36)}`, ar: ar || en, en: en || ar, hidden: false, icon: newIcon }] }));
+    } }, h('h2', {}, t('newCategory', L)), newAr, newEn, iconGrid(ctx, newIcon, name => { newIcon = name; }),
+      h('button', { class: 'primary' }, icon('add'), t('addCategory', L))));
+}
+
 export function render(root, ctx) {
   const { state } = ctx, L = state.lang, other = L === 'ar' ? 'en' : 'ar', sound = state.sound !== false;
   const status = h('p', { class: 'error', role: 'status' }, ctx.notice ?? '');
@@ -85,8 +130,6 @@ export function render(root, ctx) {
   const setCategory = (id, patch) => ctx.update(s => ({ ...s, categories: s.categories.map(c => (c.id === id ? { ...c, ...patch } : c)) }));
   const nameInput = (c, l) => h('input', { value: c[l], 'aria-label': t(l === 'ar' ? 'nameAr' : 'nameEn', L), dir: l === 'ar' ? 'rtl' : 'ltr',
     onchange: e => { const v = e.target.value.trim(); if (v) setCategory(c.id, { [l]: v }); else e.target.value = c[l]; } });
-  const newAr = h('input', { placeholder: t('nameAr', L), 'aria-label': t('nameAr', L), dir: 'rtl' });
-  const newEn = h('input', { placeholder: t('nameEn', L), 'aria-label': t('nameEn', L), dir: 'ltr' });
 
   root.append(
     h('div', { class: 'head' }, h('h1', {}, t('settings', L)),
@@ -95,15 +138,7 @@ export function render(root, ctx) {
     security(ctx, h('p', { class: 'error', role: 'status' })),
     h('button', { class: 'card switch', role: 'switch', 'aria-checked': String(sound), onclick: () => ctx.update(s => ({ ...s, sound: !sound })) },
       icon('sound'), h('b', {}, t('sounds', L)), h('i')),
-    fold(ctx, 'categories', 'shopping',
-      state.categories.map(c => h('div', { class: `edit${c.hidden ? ' off' : ''}` }, icon(c.id), nameInput(c, 'ar'), nameInput(c, 'en'),
-        h('button', { class: 'secondary', onclick: () => setCategory(c.id, { hidden: !c.hidden }) }, t(c.hidden ? 'show' : 'hide', L)))),
-      h('form', { class: 'add-category', onsubmit: e => {
-        e.preventDefault();
-        const ar = newAr.value.trim(), en = newEn.value.trim();
-        if (!ar && !en) return;
-        ctx.update(s => ({ ...s, categories: [...s.categories, { id: `c${Date.now().toString(36)}`, ar: ar || en, en: en || ar, hidden: false }] }));
-      } }, newAr, newEn, h('button', { class: 'secondary' }, icon('add'), t('addCategory', L)))),
+    categories(ctx, setCategory, nameInput),
     fold(ctx, 'salaries', 'salary', state.salaries.map(x => {
       let armed = false;
       return h('div', { class: 'row' }, h('span', {}, dateLabel(x.date, L)), h('b', { class: 'num' }, money(x.amount, ctx)),

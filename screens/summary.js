@@ -1,5 +1,4 @@
-import { icon } from '../icons.js';
-import { h, money, bars, catName, dateLabel } from '../ui.js';
+import { h, money, bars, catName, catIcon, dateLabel } from '../ui.js';
 import { t } from '../i18n.js';
 import { cycles, localDate } from '../core/ledger.js';
 import { summarize } from '../core/summary.js';
@@ -42,6 +41,6 @@ export function render(root, ctx) {
     h('p', { class: `sub${s.remaining < 0 ? ' negative' : ''}` }, `${t('remaining', L)}: ${money(s.remaining, ctx)}`),
     versus ? h('p', {}, `${versus}${all[i].end === null ? ' ' + t('sameSpan', L) : ''}`) : '',
     h('h2', {}, t('whereTo', L)),
-    bars(s.categories.map(c => ({ label: [icon(c.category), catName(c.category, ctx)], values: [c.total] })), ctx),
+    bars(s.categories.map(c => ({ label: [catIcon(c.category, ctx), catName(c.category, ctx)], values: [c.total] })), ctx),
     h('h2', {}, t('balanceByDay', L)), ...line(s.balance, all[i].salary, ctx));
 }

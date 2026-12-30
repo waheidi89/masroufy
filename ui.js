@@ -18,7 +18,8 @@ export function h(tag, attrs = {}, ...kids) {
 }
 
 export const money = (v, ctx) => formatAmount(v, ctx.state.lang);
-export const catName = (id, ctx) => ctx.state.categories.find(c => c.id === id)?.[ctx.state.lang] ?? id;
+export const catName = (id, ctx) => ctx.state.categories.find(c => c.id === id)?.[ctx.state.lang] ?? (id === 'none' ? t('noCategory', ctx.state.lang) : id);
+export const catIcon = (id, ctx) => icon(ctx.state.categories.find(c => c.id === id)?.icon ?? id);
 export const dateLabel = (date, lang) => {
   const [y, m, d] = date.split('-').map(Number);
   return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-QA-u-nu-latn-ca-gregory' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(y, m - 1, d));
@@ -31,7 +32,7 @@ export function receipt(ctx, payments, head) {
     payments.length === 0 ? h('p', { class: 'empty' }, t('emptyDay', L)) : h('ul', {}, payments.map(p =>
       h('li', {},
         h('button', { class: 'line', onclick: () => ctx.openEntry(p) },
-          h('i', { class: 'badge' }, icon(p.category)),
+          h('i', { class: 'badge' }, catIcon(p.category, ctx)),
           h('span', {}, h('b', {}, catName(p.category, ctx)), h('small', {}, [t(p.method, L), p.note].filter(Boolean).join(' - ')),
             p.details && h('small', { class: 'details', dir: 'auto' }, p.details)),
           h('span', { class: 'num' }, formatNumber(p.amount)))))),

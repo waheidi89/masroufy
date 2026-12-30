@@ -14,7 +14,8 @@ const isId = v => typeof v === 'string' && /^[\w-]+$/.test(v);
 
 function valid(s) {
   return !!s && s.version === 1 && ['ar', 'en'].includes(s.lang)
-    && Array.isArray(s.categories) && s.categories.every(c => c && isId(c.id) && typeof c.ar === 'string' && typeof c.en === 'string' && typeof c.hidden === 'boolean')
+    && Array.isArray(s.categories) && s.categories.every(c => c && isId(c.id) && typeof c.ar === 'string' && typeof c.en === 'string' && typeof c.hidden === 'boolean'
+      && (c.icon === undefined || isId(c.icon)) && (c.deleted === undefined || typeof c.deleted === 'boolean'))
     && Array.isArray(s.salaries) && s.salaries.every(x => x && isDate(x.date) && isAmount(x.amount))
     && Array.isArray(s.payments) && s.payments.every(p => p && isId(p.id) && isDate(p.date) && isAmount(p.amount)
       && isId(p.category) && ['cash', 'card', 'transfer'].includes(p.method) && typeof p.note === 'string'
