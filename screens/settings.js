@@ -4,6 +4,7 @@ import { localDate, canDeleteSalary } from '../core/ledger.js';
 import { exportBackup, importBackup } from '../core/store.js';
 import { displayName } from '../core/pick.js';
 import { icon, logo } from '../icons.js';
+import { pinScreen, faceAvailable, registerFace } from '../lockscreen.js';
 
 async function exportFile(ctx) {
   const today = localDate(new Date());
@@ -22,7 +23,7 @@ export function restoreControl(ctx, status) {
     let next;
     try { next = importBackup(text); } catch { status.textContent = t('badBackup', L); return; }
     ctx.sheet(close => h('div', {}, h('p', {}, t('restoreAsk', L)), h('div', { class: 'actions' },
-      h('button', { class: 'primary', onclick: () => { close(); ctx.notice = t('restored', next.lang); ctx.update(() => next); } }, t('restore', L)),
+      h('button', { class: 'primary', onclick: () => { close(); ctx.notice = t('restored', next.lang); ctx.update(({ lock }) => ({ ...next, lock })); } }, t('restore', L)),
       h('button', { class: 'secondary', onclick: close }, t('cancel', L)))));
   } });
   const button = h('button', { type: 'button', class: 'secondary', onclick: () => picker.click() }, icon('restore'), t('restore', L));
@@ -49,6 +50,23 @@ function profile(ctx) {
     h('button', { class: 'primary wide gap', 'data-sound': 'save' }, t('save', L)));
 }
 
+function security(ctx, status) {
+  const { lock } = ctx.state, L = ctx.state.lang;
+  const save = next => ctx.update(({ lock: old, ...s }) => (next ? { ...s, lock: next } : s));
+  const setPin = async () => { const made = await pinScreen(ctx, 'set'); if (made) save({ ...made, face: lock?.face }); };
+  const change = async then => { if (await pinScreen(ctx, 'check')) then(); };
+  const faceButton = h('button', { class: 'secondary wide gap', hidden: true, onclick: async () => {
+    if (lock.face) return save({ ...lock, face: undefined });
+    try { save({ ...lock, face: await registerFace() }); } catch { status.textContent = t('faceFailed', L); }
+  } }, icon('face'), t(lock?.face ? 'faceOff' : 'faceOn', L));
+  if (lock) faceAvailable().then(ok => { faceButton.hidden = !ok && !lock.face; });
+  return h('section', { class: 'card' }, h('h2', {}, t('appLock', L)),
+    lock ? [h('div', { class: 'actions' },
+      h('button', { class: 'secondary', onclick: () => change(setPin) }, icon('edit'), t('changePin', L)),
+      h('button', { class: 'secondary', onclick: () => change(() => save(null)) }, t('lockOff', L))), faceButton, status]
+      : [h('p', { class: 'sub' }, t('lockAbout', L)), h('button', { class: 'primary wide', onclick: setPin }, icon('lock'), t('lockOn', L))]);
+}
+
 // A card that opens, and stays open while the screen redraws.
 function fold(ctx, key, name, ...kids) {
   ctx.folds ??= new Set();
@@ -73,6 +91,7 @@ export function render(root, ctx) {
     h('div', { class: 'head' }, h('h1', {}, t('settings', L)),
       h('button', { class: 'pill', lang: other, onclick: () => ctx.update(s => ({ ...s, lang: other })) }, icon('language'), other === 'en' ? 'English' : 'العربية')),
     profile(ctx),
+    security(ctx, h('p', { class: 'error', role: 'status' })),
     h('button', { class: 'card switch', role: 'switch', 'aria-checked': String(sound), onclick: () => ctx.update(s => ({ ...s, sound: !sound })) },
       icon('sound'), h('b', {}, t('sounds', L)), h('i')),
     fold(ctx, 'categories', 'shopping',

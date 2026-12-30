@@ -21,7 +21,9 @@ function valid(s) {
       && (p.details === undefined || typeof p.details === 'string'))
     && (s.lastBackup === null || isDate(s.lastBackup))
     && ['name', 'nameAr', 'nameEn'].every(k => s[k] === undefined || typeof s[k] === 'string')
-    && (s.sound === undefined || typeof s.sound === 'boolean');
+    && (s.sound === undefined || typeof s.sound === 'boolean')
+    && (s.lock === undefined || (!!s.lock && typeof s.lock.salt === 'string' && typeof s.lock.hash === 'string'
+      && (s.lock.face === undefined || typeof s.lock.face === 'string')));
 }
 
 export function importBackup(text) {
@@ -31,7 +33,8 @@ export function importBackup(text) {
   return s;
 }
 
-export const exportBackup = state => JSON.stringify(state);
+// The lock belongs to this phone, so it stays out of backups.
+export const exportBackup = ({ lock, ...state }) => JSON.stringify(state);
 export function save(storage, state) {
   if (!valid(state)) throw new Error('invalid-state');
   storage.setItem(KEY, JSON.stringify(state));

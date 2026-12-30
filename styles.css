@@ -162,7 +162,7 @@ h1 { font-size:26px; }
 
 /* The background is its own fixed layer: it reaches behind the clock and never ends in a line. */
 body { min-height:100dvh; }
-body::before { content:""; position:fixed; inset:0; z-index:-1; background:radial-gradient(120% 55% at 90% -5%,#2c389a 0,transparent 60%),radial-gradient(90% 45% at -10% 45%,#1a2470 0,transparent 70%),var(--bg); }
+body::before { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(var(--bg) env(safe-area-inset-top),transparent calc(env(safe-area-inset-top) + 150px)),radial-gradient(120% 55% at 90% -5%,#2c389a 0,transparent 60%),radial-gradient(90% 45% at -10% 45%,#1a2470 0,transparent 70%),var(--bg); }
 body::after { content:""; position:fixed; inset:0 0 auto; z-index:3; height:calc(env(safe-area-inset-top) * 1.35); background:linear-gradient(rgb(12 16 48 / .92) 55%,transparent); pointer-events:none; }
 
 /* icons and mark */
@@ -222,5 +222,23 @@ dialog:focus { outline:none; }
 .add-category button { grid-column:1 / -1; }
 .card .row:last-child { border-bottom:0; }
 .pair > div, .cats { background:#171e52b3; border-radius:18px; padding:12px 14px; box-shadow:inset 0 1px 0 #ffffff1a; }
+
+/* lock */
+dialog.lock { width:100%; height:100dvh; max-height:100dvh; margin:0; border-radius:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; background:radial-gradient(80% 45% at 50% 18%,#313ea8,var(--bg)); }
+dialog.lock::backdrop { background:var(--bg); }
+.mark { width:84px; height:84px; border-radius:50%; background:linear-gradient(145deg,#fff0a8,var(--yellow) 45%,#c99200); display:grid; place-items:center; }
+.mark .logo { width:60px; height:60px; }
+.lock h1 { font-size:20px; margin:0; }
+.lock .error { min-height:1.6em; margin:0; }
+.dots { display:flex; gap:18px; }
+.dots i { width:15px; height:15px; border-radius:50%; border:2px solid var(--yellow); transition:background-color 120ms ease; }
+.dots i.on { background:var(--yellow); }
+.dots.shake { animation:shake 360ms var(--out); }
+@keyframes shake { 20%,60% { translate:-10px 0; } 40%,80% { translate:10px 0; } }
+.pad { display:grid; grid-template-columns:repeat(3,76px); gap:14px 20px; }
+.pad button { width:76px; height:76px; border-radius:50%; background:#ffffff17; font-size:28px; display:grid; place-items:center; }
+.pad button:active { background:#ffffff38; }
+.pad button.plain { background:none; }
+.pad .icon { width:30px; height:30px; }
 
 @media (prefers-reduced-motion:reduce) { *, dialog { animation:none !important; transition:none !important; } }

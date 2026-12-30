@@ -11,6 +11,7 @@ import { salaryForm } from './screens/salary.js';
 import { entryForm } from './screens/entry.js';
 import { scan } from './screens/scan.js';
 import { welcome } from './effects.js';
+import { pinScreen } from './lockscreen.js';
 import { icon } from './icons.js';
 import { play, setSound } from './sounds.js';
 
@@ -81,7 +82,19 @@ document.addEventListener('click', e => {
   if (button && e.target.tagName !== 'INPUT') play(button.dataset.sound ?? (button.classList.contains('splash') ? 'welcome' : 'tap'));
 }, true);
 navigator.storage?.persist?.();
-if (ctx.state.salaries.length) welcome(ctx.state);
+// Locked at launch, and again after a minute away (a quick trip for a screenshot stays open).
+let locked = false, leftAt = 0;
+async function guard() {
+  if (locked || !ctx.state.lock) return;
+  locked = true;
+  await pinScreen(ctx, 'open');
+  locked = false;
+}
+const start = async () => { await guard(); if (ctx.state.salaries.length) welcome(ctx.state); };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) leftAt = Date.now();
+  else if (leftAt && Date.now() - leftAt > 60000) guard();
+});
 if ('serviceWorker' in navigator) {
   // Show a new version right away, unless something is being typed.
   const updating = !!navigator.serviceWorker.controller;
@@ -89,3 +102,4 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 ctx.render();
+start();

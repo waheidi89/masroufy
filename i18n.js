@@ -30,6 +30,11 @@ const table = {
   myDays: ['أيامك', 'Your days'], addUp: ['اجمع أيام', 'Add up days'], done: ['تم', 'Done'], pickHint: ['اكبس على الأيام اللي بدك تجمعها', 'Tap the days you want to add up'],
   pickedDays: ['الأيام:', 'Days:'], ofSalary: ['من راتب', 'of a salary of'],
   editIt: ['تعديل', 'Edit'], sounds: ['المؤثرات الصوتية', 'Sound effects'], nameInArabic: ['اسمك بالعربي', 'Your name in Arabic'], nameInEnglish: ['اسمك بالإنجليزي', 'Your name in English'],
+  appLock: ['قفل الابلكيشن', 'App lock'], lockOn: ['فعّل رمز القفل', 'Turn on a PIN'], lockOff: ['أوقف القفل', 'Turn lock off'], changePin: ['غيّر الرمز', 'Change PIN'],
+  lockAbout: ['رمز من 4 أرقام، ومعه بصمة الوجه إذا بدك. إذا نسيت الرمز ما في طريقة ترجعه، فاحفظ نسخة احتياطية.', 'A 4-digit PIN, plus Face ID if you like. A forgotten PIN cannot be recovered, so keep a backup.'],
+  enterPin: ['اكتب رمز القفل', 'Enter your PIN'], newPin: ['اختار رمز من 4 أرقام', 'Choose a 4-digit PIN'], againPin: ['اكتب الرمز مرة تانية', 'Enter it once more'], oldPin: ['اكتب الرمز الحالي', 'Enter your current PIN'],
+  wrongPin: ['رمز غلط', 'Wrong PIN'], pinMismatch: ['الرمزين مش متل بعض، جرّب من جديد', 'The two did not match, try again'], waitPin: ['محاولات كتير. استنى ثواني:', 'Too many tries. Seconds to wait:'],
+  faceId: ['بصمة الوجه', 'Face ID'], faceOn: ['فعّل بصمة الوجه', 'Turn on Face ID'], faceOff: ['أوقف بصمة الوجه', 'Turn off Face ID'], faceFailed: ['ما زبطت بصمة الوجه، الرمز لسا شغال.', 'Face ID did not work; your PIN still does.'],
   reading: ['عم بقرأ الصورة…', 'Reading the picture…'], noAmount: ['ما لقيت مبلغ. اكتبه بإيدك.', 'No amount found. Type it in.'], scanFailed: ['ما قدرت أقرأ الصورة. اكتب المبلغ بإيدك.', 'Could not read the picture. Type the amount.'], others: ['مبالغ تانية بالصورة', 'Other amounts found'],
 };
 export const STRINGS = Object.fromEntries(['ar', 'en'].map((l, i) => [l, Object.fromEntries(Object.entries(table).map(([k, v]) => [k, v[i]]))]));
