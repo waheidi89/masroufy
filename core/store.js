@@ -20,6 +20,7 @@ function valid(s) {
     && Array.isArray(s.payments) && s.payments.every(p => p && isId(p.id) && isDate(p.date) && isAmount(p.amount)
       && isId(p.category) && ['cash', 'card', 'transfer'].includes(p.method) && typeof p.note === 'string'
       && (p.details === undefined || typeof p.details === 'string'))
+    && (s.incomes === undefined || (Array.isArray(s.incomes) && s.incomes.every(x => x && isId(x.id) && isDate(x.date) && isAmount(x.amount) && typeof x.note === 'string')))
     && (s.lastBackup === null || isDate(s.lastBackup))
     && ['name', 'nameAr', 'nameEn'].every(k => s[k] === undefined || typeof s[k] === 'string')
     && ['sound', 'hide'].every(k => s[k] === undefined || typeof s[k] === 'boolean')

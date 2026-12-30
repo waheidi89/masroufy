@@ -1,6 +1,6 @@
 import { h, money, receipt, dateLabel } from '../ui.js';
 import { t } from '../i18n.js';
-import { cycles, localDate, remaining, sum } from '../core/ledger.js';
+import { cycles, localDate, remaining, received, sum } from '../core/ledger.js';
 import { tankLevel, greetingKey, displayName } from '../core/pick.js';
 import { icon, logo } from '../icons.js';
 import { formatNumber } from '../core/money.js';
@@ -58,7 +58,8 @@ export function render(root, ctx) {
   const { state } = ctx, L = state.lang, today = localDate(new Date());
   const current = cycles(state.salaries).at(-1);
   const list = state.payments.filter(p => p.date === today);
-  const left = remaining(state.payments, current);
+  const income = received(state, current);
+  const left = remaining(state.payments, current) + income;
   const since = state.lastBackup ?? state.salaries[0].date;
   const stale = state.payments.length && (new Date(today) - new Date(since)) / 864e5 > 30;
   const fresh = list.some(p => p.id === ctx.fresh);
@@ -67,15 +68,17 @@ export function render(root, ctx) {
   root.append(
     stale ? h('button', { class: 'banner', onclick: () => ctx.go('settings') }, t('backupDue', L)) : '',
     greeting(ctx),
-    tank(ctx, left, current.salary),
+    tank(ctx, left, current.salary + income),
     spout,
     h('div', { class: 'till' },
       h('div', { class: `feed${fresh ? ' printing' : ''}` },
-        h('div', { class: 'roll' }, receipt(ctx, list, { title: t('todayReceipt', L), date: dateLabel(today, L), total: money(sum(list), ctx) }))),
+        h('div', { class: 'roll' }, receipt(ctx, list, { title: t('todayReceipt', L), date: dateLabel(today, L), total: money(sum(list), ctx) }, (state.incomes ?? []).filter(x => x.date === today)))),
       fresh && h('span', { class: 'stamp', 'aria-hidden': 'true' }, t('saved', L))),
     h('div', { class: 'actions' },
       h('button', { class: 'primary', onclick: () => ctx.openEntry() }, icon('add'), t('add', L)),
       h('button', { class: 'secondary', onclick: () => ctx.scan() }, icon('camera'), t('scan', L))),
-    h('button', { class: 'quiet', onclick: () => ctx.sheet(close => salaryForm(ctx, close)) }, icon('salary'), t('salaryIn', L)));
+    h('div', { class: 'links' },
+      h('button', { class: 'quiet', onclick: () => ctx.openIncome() }, icon('income'), t('incoming', L)),
+      h('button', { class: 'quiet', onclick: () => ctx.sheet(close => salaryForm(ctx, close)) }, icon('salary'), t('salaryIn', L))));
   if (fresh) pour(spout);
 }

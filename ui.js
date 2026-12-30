@@ -25,11 +25,16 @@ export const dateLabel = (date, lang) => {
   return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-QA-u-nu-latn-ca-gregory' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(y, m - 1, d));
 };
 
-export function receipt(ctx, payments, head) {
+export function receipt(ctx, payments, head, incomes = []) {
   const L = ctx.state.lang;
   return h('div', { class: 'paper' },
     head && h('p', { class: 'paper-head' }, h('b', {}, head.title), h('small', {}, head.date)),
-    payments.length === 0 ? h('p', { class: 'empty' }, t('emptyDay', L)) : h('ul', {}, payments.map(p =>
+    incomes.length > 0 && h('ul', {}, incomes.map(x => h('li', {},
+      h('button', { class: 'line in', onclick: () => ctx.openIncome(x) },
+        h('i', { class: 'badge' }, icon('income')),
+        h('span', {}, h('b', {}, t('incoming', L)), x.note && h('small', { dir: 'auto' }, x.note)),
+        h('span', { class: 'num' }, `+${formatNumber(x.amount)}`))))),
+    payments.length === 0 ? incomes.length === 0 && h('p', { class: 'empty' }, t('emptyDay', L)) : h('ul', {}, payments.map(p =>
       h('li', {},
         h('button', { class: 'line', onclick: () => ctx.openEntry(p) },
           h('i', { class: 'badge' }, catIcon(p.category, ctx)),

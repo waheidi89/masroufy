@@ -9,6 +9,7 @@ import * as summary from './screens/summary.js';
 import * as settings from './screens/settings.js';
 import { salaryForm } from './screens/salary.js';
 import { entryForm } from './screens/entry.js';
+import { incomeForm } from './screens/income.js';
 import { scan } from './screens/scan.js';
 import { welcome } from './effects.js';
 import { pinScreen } from './lockscreen.js';
@@ -24,6 +25,7 @@ const ctx = {
   update(fn) { ctx.state = fn(ctx.state); save(localStorage, ctx.state); ctx.render(); },
   go(name) {
     ctx.picking = false;
+    ctx.sumPicked?.clear();
     ctx.shownLevel = 0;
     screen = name;
     ctx.render();
@@ -40,6 +42,7 @@ const ctx = {
     if (!dialog.open) { dialog.showModal(); dialog.focus(); dialog.scrollTop = 0; }
   },
   openEntry(initial) { ctx.sheet(close => entryForm(ctx, close, initial)); },
+  openIncome(initial) { ctx.sheet(close => incomeForm(ctx, close, initial)); },
   scan() { scan(ctx); },
   // Resolves to false when the person closes the share sheet.
   async share(file) {

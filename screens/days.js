@@ -1,6 +1,6 @@
 import { h, money, receipt, dateLabel } from '../ui.js';
 import { t } from '../i18n.js';
-import { cycles, dayTotals, localDate } from '../core/ledger.js';
+import { cycles, dayTotals, localDate, sum } from '../core/ledger.js';
 import { sumDays } from '../core/pick.js';
 
 export function render(root, ctx) {
@@ -30,7 +30,8 @@ export function render(root, ctx) {
     for (const d of days) {
       const more = h('div', {});
       const stub = h('div', { class: 'stub', style: `animation-delay:${Math.min(n++, 8) * 45}ms` });
-      const fill = () => { if (!more.firstChild) more.append(receipt(ctx, state.payments.filter(p => p.date === d.date))); };
+      const incomes = (state.incomes ?? []).filter(x => x.date === d.date);
+      const fill = () => { if (!more.firstChild) more.append(receipt(ctx, state.payments.filter(p => p.date === d.date), undefined, incomes)); };
       const open = !picking && ctx.openDay === d.date;
       if (open) { fill(); stub.classList.add('open'); }
       const head = h('button', { class: 'stub-head', [picking ? 'aria-pressed' : 'aria-expanded']: String(picking ? ctx.picked.has(d.date) : open),
@@ -48,7 +49,7 @@ export function render(root, ctx) {
         } },
         h('span', { class: 'date' }, h('em', { style: `height:${(d.total / max) * 100}%` }),
           h('span', {}, h('b', {}, part(d.date, { day: 'numeric' })), part(d.date, { weekday: 'short' }))),
-        h('span', { class: 'sum' }, h('b', { class: 'num' }, money(d.total, ctx)), h('small', {}, part(d.date, { month: 'long' }))),
+        h('span', { class: 'sum' }, h('b', { class: 'num' }, money(d.total, ctx)), h('small', {}, part(d.date, { month: 'long' }), incomes.length > 0 && h('b', { class: 'plus' }, ` +${money(sum(incomes), ctx)}`))),
         picking && h('span', { class: 'tick', 'aria-hidden': 'true' }));
       stub.append(head, h('div', { class: 'more' }, more));
       root.append(stub);

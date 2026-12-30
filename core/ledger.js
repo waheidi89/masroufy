@@ -19,6 +19,8 @@ export const paymentsIn = (payments, c) =>
   payments.filter(p => p.date >= c.start && (c.end === null || p.date <= c.end));
 
 export const sum = payments => payments.reduce((t, p) => t + p.amount, 0);
+// Money someone else sent: it adds to the salary month it arrived in.
+export const received = (state, c) => sum(paymentsIn(state.incomes ?? [], c));
 export const remaining = (payments, c) => c.salary - sum(paymentsIn(payments, c));
 
 export function dayTotals(payments, c, today) {
@@ -43,13 +45,13 @@ export const pickCategory = (categories, wanted) =>
 // The last salary stays, and no payment may end up before the first one.
 export function canDeleteSalary(state, date) {
   const rest = state.salaries.filter(s => s.date !== date);
-  return rest.length > 0 && state.payments.every(p => p.date >= rest[0].date);
+  return rest.length > 0 && [...state.payments, ...(state.incomes ?? [])].every(p => p.date >= rest[0].date);
 }
 
 // Returns the new list, or why the change cannot be made.
-export function editSalary({ salaries, payments }, oldDate, next) {
+export function editSalary({ salaries, payments, incomes = [] }, oldDate, next) {
   const rest = salaries.filter(s => s.date !== oldDate);
   if (rest.some(s => s.date === next.date)) return { error: 'salaryTaken' };
   const all = upsertSalary(rest, next);
-  return payments.every(p => p.date >= all[0].date) ? { salaries: all } : { error: 'salaryLate' };
+  return [...payments, ...incomes].every(p => p.date >= all[0].date) ? { salaries: all } : { error: 'salaryLate' };
 }

@@ -39,6 +39,8 @@ const table = {
   hideAmount: ['إخفاء المبلغ', 'Hide the amount'], showAmount: ['إظهار المبلغ', 'Show the amount'],
   noCategory: ['بدون تصنيف', 'No category'], noCategories: ['ما في تصنيفات. ضيف أول واحد من تحت.', 'No categories yet. Add the first one below.'],
   chooseIcon: ['اختار الأيقونة', 'Choose an icon'], deleteAll: ['احذف كل التصنيفات', 'Delete all categories'], newCategory: ['تصنيف جديد', 'New category'],
+  incoming: ['تحويل وارد', 'Money received'], fromWho: ['من مين؟ (اختياري)', 'From whom? (optional)'], incomingTotal: ['تحويلات واردة', 'Money received'],
+  clearPick: ['امسح الاختيار', 'Clear selection'],
   reading: ['عم بقرأ الصورة…', 'Reading the picture…'], noAmount: ['ما لقيت مبلغ. اكتبه بإيدك.', 'No amount found. Type it in.'], scanFailed: ['ما قدرت أقرأ الصورة. اكتب المبلغ بإيدك.', 'Could not read the picture. Type the amount.'], others: ['مبالغ تانية بالصورة', 'Other amounts found'],
 };
 export const STRINGS = Object.fromEntries(['ar', 'en'].map((l, i) => [l, Object.fromEntries(Object.entries(table).map(([k, v]) => [k, v[i]]))]));

@@ -79,6 +79,7 @@ export function drawReport(state, today) {
     sentences.push(`${t('rTopDay', L)} ${dateLabel(r.topDay.date, L)}: ${money(r.topDay.total)}.`);
     sentences.push(`${t('rMethods', L)} ${r.methods.map(m => `${t(m.method, L)} ${money(m.total)}`).join(L === 'ar' ? '، ' : ', ')}.`);
   } else sentences.push(t('rNothing', L));
+  if (r.income) sentences.push(`${t('incomingTotal', L)}: ${money(r.income)} (${r.incomes.map(x => [dateLabel(x.date, L), x.note, money(x.amount)].filter(Boolean).join(' ')).join(L === 'ar' ? '، ' : ', ')}).`);
   for (const line of sentences.flatMap(s => wrap(s, W - 2 * M, 28))) { y += 44; text(line, M, y, { size: 28 }); }
 
   if (r.categories.length) {

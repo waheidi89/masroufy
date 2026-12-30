@@ -1,4 +1,4 @@
-import { cycles, paymentsIn, dayTotals, categoryTotals, sum } from './ledger.js';
+import { cycles, paymentsIn, received, dayTotals, categoryTotals, sum } from './ledger.js';
 
 // Everything the report shows about the running salary month.
 export function reportData(state, today) {
@@ -10,7 +10,8 @@ export function reportData(state, today) {
     .map(method => ({ method, total: sum(inside.filter(p => p.method === method)) }))
     .filter(m => m.total > 0).sort((a, b) => b.total - a.total);
   return {
-    start: c.start, end: days.at(-1).date, salary: c.salary, spent, remaining: c.salary - spent, days, methods, payments: inside,
+    start: c.start, end: days.at(-1).date, salary: c.salary, spent, income: received(state, c), remaining: c.salary + received(state, c) - spent,
+    incomes: paymentsIn(state.incomes ?? [], c).sort((a, b) => a.date.localeCompare(b.date)), days, methods, payments: inside,
     categories: categoryTotals(inside).map(x => ({ ...x, share: Math.round((x.total / spent) * 100) })),
     topDay: spent ? days.reduce((a, b) => (b.total > a.total ? b : a)) : null,
   };
