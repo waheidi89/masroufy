@@ -166,6 +166,8 @@ h1 { font-size:26px; }
 
 /* The background is its own fixed layer: it reaches behind the clock and never ends in a line. */
 body { min-height:100dvh; }
+/* On the home screen iOS first reports 100dvh without the clock area, and a page that short lifts the bottom bar. 100vh is the whole screen. */
+@media (display-mode:standalone) { body { min-height:100vh; } }
 body::before { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(var(--bg) env(safe-area-inset-top),transparent calc(env(safe-area-inset-top) + 150px)),radial-gradient(120% 55% at 90% -5%,#2c389a 0,transparent 60%),radial-gradient(90% 45% at -10% 45%,#1a2470 0,transparent 70%),var(--bg); }
 body::after { content:""; position:fixed; inset:0 0 auto; z-index:3; height:calc(env(safe-area-inset-top) * 1.35); background:linear-gradient(rgb(12 16 48 / .92) 55%,transparent); pointer-events:none; }
 

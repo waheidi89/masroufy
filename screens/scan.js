@@ -22,7 +22,7 @@ export function scan(ctx) {
     if (!file) return;
     let closed = false;
     ctx.sheet(close => h('div', {}, h('p', { class: 'reading' }, t('reading', L)),
-      h('button', { class: 'secondary', onclick: () => { closed = true; close(); } }, t('cancel', L))));
+      h('button', { class: 'secondary', onclick: () => { closed = true; close(); } }, t('cancel', L))), { dismissed: () => { closed = true; } });
     let text = '', failed = false;
     try { text = await readText(file); } catch { failed = true; }
     if (closed) return;
@@ -35,7 +35,7 @@ export function scan(ctx) {
         found.map(v => h('button', { type: 'button', class: 'secondary num', onclick: () => { form.querySelector('.amount').value = (v / 100).toFixed(2); } }, formatNumber(v))));
       form = entryForm(ctx, close, initial, [message && h('p', { class: 'error' }, message), chips].filter(Boolean));
       return form;
-    });
+    }, { draft: 'entry', touched: true });
   } });
   picker.click();
 }

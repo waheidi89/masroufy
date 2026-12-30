@@ -16,3 +16,9 @@ export function displayName({ lang, nameAr, nameEn, name }) {
   const order = lang === 'ar' ? [nameAr, nameEn, name] : [nameEn, nameAr, name];
   return order.map(n => n?.trim()).find(Boolean) ?? '';
 }
+
+// Whether a tap landed beyond a window's edges.
+export const isOutside = (box, x, y) => x < box.left || x > box.right || y < box.top || y > box.bottom;
+
+// A form drawn for one state still fits another when nothing it shows has changed.
+export const sameSetup = (a, b) => ['lang', 'categories', 'salaries'].every(k => a[k] === b[k]);
