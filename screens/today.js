@@ -6,6 +6,8 @@ import { icon, logo } from '../icons.js';
 import { formatNumber } from '../core/money.js';
 import { salaryForm } from './salary.js';
 import { calm, pour } from '../effects.js';
+import { backupDue } from '../core/store.js';
+import { exportFile } from './settings.js';
 
 // Counts from the last amount shown to the new one.
 function count(els, from, to) {
@@ -60,13 +62,12 @@ export function render(root, ctx) {
   const list = state.payments.filter(p => p.date === today);
   const income = received(state, current);
   const left = remaining(state.payments, current) + income;
-  const since = state.lastBackup ?? state.salaries[0].date;
-  const stale = state.payments.length && (new Date(today) - new Date(since)) / 864e5 > 30;
+  const due = backupDue(state, today);
   const fresh = list.some(p => p.id === ctx.fresh);
   ctx.fresh = null;
   const spout = h('div', { class: 'spout' }, h('i'));
   root.append(
-    stale ? h('button', { class: 'banner', onclick: () => ctx.go('settings') }, t('backupDue', L)) : '',
+    due ? h('button', { class: 'banner', onclick: () => exportFile(ctx) }, icon('save'), h('span', {}, h('b', {}, t(due, L)), h('small', {}, t('exportIt', L)))) : '',
     greeting(ctx),
     tank(ctx, left, current.salary + income),
     spout,

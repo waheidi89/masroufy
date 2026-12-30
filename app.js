@@ -22,7 +22,7 @@ let screen = 'today';
 
 const ctx = {
   state: load(localStorage),
-  update(fn) { ctx.state = fn(ctx.state); save(localStorage, ctx.state); ctx.render(); },
+  update(fn, redraw = true) { ctx.state = fn(ctx.state); save(localStorage, ctx.state); if (redraw) ctx.render(); },
   go(name) {
     ctx.picking = false;
     ctx.sumPicked?.clear();
@@ -75,10 +75,16 @@ function addLanguage() {
 }
 
 // A phone keeps the page alive overnight; refresh "today" when it comes back.
+// An open form keeps what was typed: only its date moves, and the page behind it waits.
 let shown = localDate(new Date());
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !dialog.open && localDate(new Date()) !== shown) { shown = localDate(new Date()); ctx.render(); }
-});
+function newDay() {
+  if (document.hidden || localDate(new Date()) === shown) return;
+  if (dialog.open) { dialog.querySelector('input[type=date]')?.dispatchEvent(new Event('newday')); return; }
+  shown = localDate(new Date());
+  ctx.render();
+}
+document.addEventListener('visibilitychange', newDay);
+dialog.addEventListener('close', newDay);
 // One place gives every button its sound; data-sound picks a different one.
 document.addEventListener('click', e => {
   const button = e.target.closest('button, summary, label.chip, .splash');

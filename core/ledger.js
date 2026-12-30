@@ -55,3 +55,9 @@ export function editSalary({ salaries, payments, incomes = [] }, oldDate, next) 
   const all = upsertSalary(rest, next);
   return [...payments, ...incomes].every(p => p.date >= all[0].date) ? { salaries: all } : { error: 'salaryLate' };
 }
+
+// A form left open past midnight: a date nobody chose follows the calendar.
+export const followToday = (value, opened, now, chosen) => (!chosen && value === opened ? now : value);
+
+export const salaryProblem = (amount, date, today) =>
+  amount === null ? 'badAmount' : !date || date > today ? 'badSalaryDate' : null;

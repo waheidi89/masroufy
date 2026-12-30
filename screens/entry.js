@@ -1,11 +1,11 @@
-import { h } from '../ui.js';
+import { h, dayField } from '../ui.js';
 import { t } from '../i18n.js';
 import { parseAmount } from '../core/money.js';
-import { localDate, pickCategory } from '../core/ledger.js';
+import { pickCategory } from '../core/ledger.js';
 import { play } from '../sounds.js';
 
 export function entryForm(ctx, close, initial = {}, extra = []) {
-  const { state } = ctx, L = state.lang, today = localDate(new Date()), first = state.salaries[0].date;
+  const { state } = ctx, L = state.lang, first = state.salaries[0].date;
   const amount = h('input', { inputmode: 'decimal', autocomplete: 'off', class: 'amount', value: initial.amount ? (initial.amount / 100).toFixed(2) : '' });
   const chosen = pickCategory(state.categories, initial.category);
   const options = state.categories.filter(c => !c.hidden || c.id === chosen);
@@ -13,7 +13,7 @@ export function entryForm(ctx, close, initial = {}, extra = []) {
     (options.some(c => c.id === chosen) ? options : [{ id: chosen, [L]: t('noCategory', L) }, ...options]).map(c => h('option', { value: c.id }, c[L])));
   const methods = ['cash', 'card', 'transfer'].map(m => h('label', { class: 'chip' },
     h('input', { type: 'radio', name: 'method', value: m, checked: m === (initial.method ?? 'cash') }), h('span', {}, t(m, L))));
-  const date = h('input', { type: 'date', value: initial.date ?? today, min: first, max: today });
+  const { input: date, refresh } = dayField(initial.date, first);
   const note = h('input', { value: initial.note ?? '', maxlength: 60 });
   const details = h('textarea', { rows: 3, maxlength: 500 });
   details.value = initial.details ?? '';
@@ -22,6 +22,7 @@ export function entryForm(ctx, close, initial = {}, extra = []) {
 
   return h('form', { onsubmit: e => {
     e.preventDefault();
+    const today = refresh();
     const v = parseAmount(amount.value);
     if (v === null) { error.textContent = t('badAmount', L); return; }
     if (date.value < first || date.value > today) { error.textContent = t('badDate', L); return; }

@@ -1,6 +1,6 @@
 import { t } from './i18n.js';
 import { formatAmount, formatNumber } from './core/money.js';
-import { sum } from './core/ledger.js';
+import { sum, localDate, followToday } from './core/ledger.js';
 import { icon } from './icons.js';
 
 export function h(tag, attrs = {}, ...kids) {
@@ -24,6 +24,20 @@ export const dateLabel = (date, lang) => {
   const [y, m, d] = date.split('-').map(Number);
   return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-QA-u-nu-latn-ca-gregory' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(y, m - 1, d));
 };
+
+// A date field that starts on today; refresh() keeps it right after midnight and returns today.
+export function dayField(value, min) {
+  let day = localDate(new Date()), chosen = value != null;
+  const input = h('input', { type: 'date', value: value ?? day, min, max: day, onchange: () => { chosen = true; } });
+  const refresh = () => {
+    const now = localDate(new Date());
+    input.max = now;
+    input.value = followToday(input.value, day, now, chosen);
+    return day = now;
+  };
+  input.addEventListener('newday', refresh);
+  return { input, refresh };
+}
 
 export function receipt(ctx, payments, head, incomes = []) {
   const L = ctx.state.lang;

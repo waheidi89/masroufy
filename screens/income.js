@@ -1,20 +1,20 @@
-import { h } from '../ui.js';
+import { h, dayField } from '../ui.js';
 import { t } from '../i18n.js';
 import { parseAmount } from '../core/money.js';
-import { localDate } from '../core/ledger.js';
 import { play } from '../sounds.js';
 import { icon } from '../icons.js';
 
 export function incomeForm(ctx, close, initial) {
-  const { state } = ctx, L = state.lang, today = localDate(new Date()), first = state.salaries[0].date;
+  const { state } = ctx, L = state.lang, first = state.salaries[0].date;
   const amount = h('input', { inputmode: 'decimal', autocomplete: 'off', class: 'amount', value: initial ? (initial.amount / 100).toFixed(2) : '' });
-  const date = h('input', { type: 'date', value: initial?.date ?? today, min: first, max: today });
+  const { input: date, refresh } = dayField(initial?.date, first);
   const note = h('input', { value: initial?.note ?? '', maxlength: 60 });
   const error = h('p', { class: 'error', role: 'alert' });
   let armed = false;
 
   return h('form', { onsubmit: e => {
     e.preventDefault();
+    const today = refresh();
     const v = parseAmount(amount.value);
     if (v === null) { error.textContent = t('badAmount', L); return; }
     if (date.value < first || date.value > today) { error.textContent = t('badDate', L); return; }

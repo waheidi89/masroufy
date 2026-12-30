@@ -1,3 +1,5 @@
+import { shiftDate } from './ledger.js';
+
 const KEY = 'masrouf';
 const CATEGORIES = [['food','أكل','Food'],['coffee','قهوة','Coffee'],['transport','مواصلات','Transport'],
   ['bills','فواتير','Bills'],['shopping','مشتريات','Shopping'],['health','صحة','Health'],['other','تاني','Other']];
@@ -49,4 +51,11 @@ export function load(storage) {
     storage.setItem(KEY + '.corrupt', text);
     return defaultState();
   }
+}
+
+// The message to show when a backup is more than a week overdue, or null.
+export function backupDue({ payments, incomes = [], lastBackup }, today) {
+  const dates = [...payments, ...incomes].map(x => x.date).sort();
+  if (!dates.length || (lastBackup ?? dates[0]) >= shiftDate(today, -7)) return null;
+  return lastBackup ? 'backupDue' : 'backupNever';
 }

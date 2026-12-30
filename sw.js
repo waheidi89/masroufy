@@ -1,4 +1,4 @@
-const CACHE = 'masrouf-5f826b6f';
+const CACHE = 'masrouf-97bffd80';
 const ASSETS = ['./',
   './app.js',
   './core/categories.js',
@@ -40,8 +40,9 @@ const ASSETS = ['./',
   './vendor/tesseract/worker.min.js',
 ];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting())));
+// Other sites on this domain keep their caches here too; remove only our old ones.
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
-  .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+  .then(keys => Promise.all(keys.filter(k => k.startsWith('masrouf-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit ?? fetch(e.request)));
