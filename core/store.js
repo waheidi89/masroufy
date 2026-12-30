@@ -21,7 +21,7 @@ function valid(s) {
       && (p.details === undefined || typeof p.details === 'string'))
     && (s.lastBackup === null || isDate(s.lastBackup))
     && ['name', 'nameAr', 'nameEn'].every(k => s[k] === undefined || typeof s[k] === 'string')
-    && (s.sound === undefined || typeof s.sound === 'boolean')
+    && ['sound', 'hide'].every(k => s[k] === undefined || typeof s[k] === 'boolean')
     && (s.lock === undefined || (!!s.lock && typeof s.lock.salt === 'string' && typeof s.lock.hash === 'string'
       && (s.lock.face === undefined || typeof s.lock.face === 'string')));
 }

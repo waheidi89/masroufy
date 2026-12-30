@@ -25,20 +25,22 @@ const wave = d => h('svg', { viewBox: '0 0 400 22', preserveAspectRatio: 'none' 
 function tank(ctx, left, salary) {
   const L = ctx.state.lang, level = tankLevel(left, salary), from = ctx.shownLevel ?? 0;
   ctx.shownLevel = level;
-  const amounts = [];
+  const amounts = [], hidden = !!ctx.state.hide, secret = '✱✱✱✱✱';
   const words = cls => {
-    const amount = h('bdi', {}, formatNumber(left));
+    const amount = h('bdi', {}, hidden ? secret : formatNumber(left));
     amounts.push(amount);
     return h('div', { class: cls, 'aria-hidden': cls.includes('dark') ? 'true' : null },
       h('span', {}, t('remaining', L)), h('b', { class: 'num' }, amount),
-      h('span', {}, `${t('outOf', L)} ${money(salary, ctx)}`));
+      h('span', {}, `${t('outOf', L)} ${hidden ? secret : money(salary, ctx)}`));
   };
   const el = h('div', { class: `tank${level ? '' : ' dry'}${left < 0 ? ' over' : ''}`, style: `--to:${(1 - level) * 100}%;--from:${(1 - from) * 100}%` },
     [12, 31, 55, 70, 86].map((x, i) => h('em', { class: 'bub', style: `left:${x}%;animation-delay:${i * 0.7}s` })),
     h('div', { class: 'fill back' }, wave('M0 11Q50 22 100 11T200 11T300 11T400 11V22H0z')),
     h('div', { class: 'fill' }, wave('M0 11Q50 0 100 11T200 11T300 11T400 11V22H0z')),
-    words('txt'), words('txt dark'));
-  count(amounts, ctx.shownLeft, left);
+    words('txt'), words('txt dark'),
+    h('button', { type: 'button', class: 'eye', 'aria-pressed': String(hidden), 'aria-label': t(hidden ? 'showAmount' : 'hideAmount', L),
+      onclick: () => ctx.update(s => ({ ...s, hide: !hidden })) }, icon(hidden ? 'eyeOff' : 'eye')));
+  if (!hidden) count(amounts, ctx.shownLeft, left);
   ctx.shownLeft = left;
   return el;
 }
